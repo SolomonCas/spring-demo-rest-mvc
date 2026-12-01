@@ -1,13 +1,12 @@
 package com.springproject.springdemorestmvc.entities;
 
 import com.springproject.springdemorestmvc.model.BeerStyle;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Version;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.UuidGenerator;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -19,7 +18,11 @@ import java.util.UUID;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Beer {
+
     @Id
+    @GeneratedValue(generator = "UUID")
+    @UuidGenerator // Specific for H2
+    @Column(length = 36, columnDefinition = "varchar", updatable = false, nullable = false)
     private UUID id;
     @Version
     private Integer version; // Used for locking
