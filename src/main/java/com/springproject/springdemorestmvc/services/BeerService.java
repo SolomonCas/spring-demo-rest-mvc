@@ -1,7 +1,6 @@
 package com.springproject.springdemorestmvc.services;
 
-import com.springproject.springdemorestmvc.model.Beer;
-import org.springframework.stereotype.Service;
+import com.springproject.springdemorestmvc.model.BeerDTO;
 
 import java.util.List;
 import java.util.Optional;
@@ -12,14 +11,14 @@ public interface BeerService {
 
 
 //    Beer getBeerById(UUID id);
-    Optional<Beer> getBeerById(UUID id);
-    List<Beer> listBeers();
+    Optional<BeerDTO> getBeerById(UUID id);
+    List<BeerDTO> listBeers();
 
-    Beer saveNewBeer(Beer beer);
+    BeerDTO saveNewBeer(BeerDTO beerDTO);
 
-    void updateBeerById(UUID uuid, Beer beer);
+    void updateBeerById(UUID uuid, BeerDTO beerDTO);
 
     void deleteBeerById(UUID uuid);
 
-    void patchBeerById(UUID uuid, Beer beer);
+    void patchBeerById(UUID uuid, BeerDTO beerDTO);
 }

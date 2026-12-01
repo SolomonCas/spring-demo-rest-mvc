@@ -1,7 +1,7 @@
 package com.springproject.springdemorestmvc.services;
 
 import ch.qos.logback.core.util.StringUtil;
-import com.springproject.springdemorestmvc.model.Customer;
+import com.springproject.springdemorestmvc.model.CustomerDTO;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -10,26 +10,26 @@ import java.util.*;
 @Service
 public class CustomerServiceImpl implements CustomerService {
 
-    private Map<UUID, Customer> customerMap;
+    private Map<UUID, CustomerDTO> customerMap;
 
     public CustomerServiceImpl() {
         this.customerMap = new HashMap<>();
 
-        Customer customer1 = Customer.builder()
+        CustomerDTO customerDTO1 = CustomerDTO.builder()
                 .id(UUID.randomUUID())
                 .name("Solomon")
                 .version(1)
                 .createdDate(LocalDateTime.now())
                 .lastModifiedDate(LocalDateTime.now())
                 .build();
-        Customer customer2 = Customer.builder()
+        CustomerDTO customerDTO2 = CustomerDTO.builder()
                 .id(UUID.randomUUID())
                 .version(1)
                 .name("Nivron")
                 .createdDate(LocalDateTime.now())
                 .lastModifiedDate(LocalDateTime.now())
                 .build();
-        Customer customer3 = Customer.builder()
+        CustomerDTO customerDTO3 = CustomerDTO.builder()
                 .id(UUID.randomUUID())
                 .version(1)
                 .name("Castillo")
@@ -37,39 +37,39 @@ public class CustomerServiceImpl implements CustomerService {
                 .lastModifiedDate(LocalDateTime.now())
                 .build();
 
-        this.customerMap.put(customer1.getId(), customer1);
-        this.customerMap.put(customer2.getId(), customer2);
-        this.customerMap.put(customer3.getId(), customer3);
+        this.customerMap.put(customerDTO1.getId(), customerDTO1);
+        this.customerMap.put(customerDTO2.getId(), customerDTO2);
+        this.customerMap.put(customerDTO3.getId(), customerDTO3);
     }
 
     @Override
-    public List<Customer> listCustomers() {
+    public List<CustomerDTO> listCustomers() {
         return new ArrayList<>(customerMap.values());
     }
 
     @Override
-    public Customer getCustomerById(UUID uuid) {
+    public CustomerDTO getCustomerById(UUID uuid) {
         return customerMap.get(uuid);
     }
 
     @Override
-    public Customer saveNewCustomer(Customer customer) {
-        Customer savedCustomer = Customer.builder()
+    public CustomerDTO saveNewCustomer(CustomerDTO customerDTO) {
+        CustomerDTO savedCustomerDTO = CustomerDTO.builder()
                 .id(UUID.randomUUID())
-                .version(customer.getVersion())
-                .name(customer.getName())
+                .version(customerDTO.getVersion())
+                .name(customerDTO.getName())
                 .createdDate(LocalDateTime.now())
                 .lastModifiedDate(LocalDateTime.now())
                 .build();
-        customerMap.put(savedCustomer.getId(), savedCustomer);
-        return savedCustomer;
+        customerMap.put(savedCustomerDTO.getId(), savedCustomerDTO);
+        return savedCustomerDTO;
     }
 
     @Override
-    public void updateCustomerById(UUID id, Customer customer) {
-        Customer existing = getCustomerById(id);
+    public void updateCustomerById(UUID id, CustomerDTO customerDTO) {
+        CustomerDTO existing = getCustomerById(id);
 
-        existing.setName(customer.getName());
+        existing.setName(customerDTO.getName());
         existing.setLastModifiedDate(LocalDateTime.now());
 
         customerMap.put(existing.getId(), existing);
@@ -81,11 +81,11 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    public void patchCustomerById(UUID id, Customer customer) {
-        Customer existing = getCustomerById(id);
+    public void patchCustomerById(UUID id, CustomerDTO customerDTO) {
+        CustomerDTO existing = getCustomerById(id);
         boolean isChanged = false;
-        if (StringUtil.notNullNorEmpty(customer.getName())) {
-            existing.setName(customer.getName());
+        if (StringUtil.notNullNorEmpty(customerDTO.getName())) {
+            existing.setName(customerDTO.getName());
             isChanged = true;
         }
 

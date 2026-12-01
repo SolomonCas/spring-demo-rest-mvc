@@ -1,6 +1,6 @@
 package com.springproject.springdemorestmvc.controllers;
 
-import com.springproject.springdemorestmvc.model.Customer;
+import com.springproject.springdemorestmvc.model.CustomerDTO;
 import com.springproject.springdemorestmvc.services.CustomerService;
 import com.springproject.springdemorestmvc.services.CustomerServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,7 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(CustomerController.class)
 @ExtendWith(MockitoExtension.class)
-class CustomerControllerTest {
+class CustomerDTOControllerTest {
 
     @Autowired
     MockMvc mockMvc;
@@ -43,7 +43,7 @@ class CustomerControllerTest {
     ArgumentCaptor<UUID> uuidArgumentCaptor;
 
     @Captor
-    ArgumentCaptor<Customer> customerArgumentCaptor;
+    ArgumentCaptor<CustomerDTO> customerArgumentCaptor;
 
     @MockitoBean
     CustomerService customerService;
@@ -57,12 +57,12 @@ class CustomerControllerTest {
 
     @Test
     void testUpdateCustomerPatchById() throws Exception {
-        Customer testCustomer = customerServiceImpl.listCustomers().getFirst();
+        CustomerDTO testCustomerDTO = customerServiceImpl.listCustomers().getFirst();
 
         Map<String, Object> customerMap = new HashMap<>();
         customerMap.put("name", "Test");
 
-        mockMvc.perform(patch(CustomerController.CUSTOMER_PATH_ID , testCustomer.getId())
+        mockMvc.perform(patch(CustomerController.CUSTOMER_PATH_ID , testCustomerDTO.getId())
                 .accept(MediaType.APPLICATION_JSON)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(customerMap)))
@@ -75,44 +75,44 @@ class CustomerControllerTest {
 
     @Test
     void testDeleteCustomerById() throws Exception {
-        Customer testCustomer = customerServiceImpl.listCustomers().getFirst();
+        CustomerDTO testCustomerDTO = customerServiceImpl.listCustomers().getFirst();
 
-        mockMvc.perform(delete(CustomerController.CUSTOMER_PATH_ID , testCustomer.getId())
+        mockMvc.perform(delete(CustomerController.CUSTOMER_PATH_ID , testCustomerDTO.getId())
                 .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNoContent());
 
         verify(customerService).deleteCustomerById(uuidArgumentCaptor.capture());
 
-        assertThat(testCustomer.getId()).isEqualTo(uuidArgumentCaptor.getValue());
+        assertThat(testCustomerDTO.getId()).isEqualTo(uuidArgumentCaptor.getValue());
     }
 
     @Test
     void testUpdateCustomerById() throws Exception {
-        Customer testCustomer = customerServiceImpl.listCustomers().getFirst();
+        CustomerDTO testCustomerDTO = customerServiceImpl.listCustomers().getFirst();
 
-        mockMvc.perform(put(CustomerController.CUSTOMER_PATH_ID , testCustomer.getId())
+        mockMvc.perform(put(CustomerController.CUSTOMER_PATH_ID , testCustomerDTO.getId())
                 .accept(MediaType.APPLICATION_JSON)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(testCustomer)))
+                .content(objectMapper.writeValueAsString(testCustomerDTO)))
                 .andExpect(status().isNoContent());
 
-        verify(customerService).updateCustomerById(any(UUID.class), any(Customer.class));
+        verify(customerService).updateCustomerById(any(UUID.class), any(CustomerDTO.class));
     }
 
     @Test
     void testCreateCustomer() throws Exception {
 
-        Customer testCustomer = customerServiceImpl.listCustomers().getFirst();
-        testCustomer.setId(null);
-        testCustomer.setVersion(null);
+        CustomerDTO testCustomerDTO = customerServiceImpl.listCustomers().getFirst();
+        testCustomerDTO.setId(null);
+        testCustomerDTO.setVersion(null);
 
-        given(customerService.saveNewCustomer(any(Customer.class)))
+        given(customerService.saveNewCustomer(any(CustomerDTO.class)))
                 .willReturn(customerServiceImpl.listCustomers().get(1));
 
         mockMvc.perform(post(CustomerController.CUSTOMER_PATH)
                 .accept(MediaType.APPLICATION_JSON)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(testCustomer)))
+                .content(objectMapper.writeValueAsString(testCustomerDTO)))
                 .andExpect(status().isCreated())
                 .andExpect(header().exists("Location"));
     }
@@ -137,14 +137,14 @@ class CustomerControllerTest {
 
     @Test
     void getCustomerById() throws Exception {
-        Customer testCustomer = customerServiceImpl.listCustomers().getFirst();
+        CustomerDTO testCustomerDTO = customerServiceImpl.listCustomers().getFirst();
 
-        given(customerService.getCustomerById(testCustomer.getId()))
-                .willReturn(testCustomer);
+        given(customerService.getCustomerById(testCustomerDTO.getId()))
+                .willReturn(testCustomerDTO);
 
-        mockMvc.perform(get(CustomerController.CUSTOMER_PATH_ID , testCustomer.getId())
+        mockMvc.perform(get(CustomerController.CUSTOMER_PATH_ID , testCustomerDTO.getId())
                 .accept(MediaType.APPLICATION_JSON))
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.name", is(testCustomer.getName())));
+                .andExpect(jsonPath("$.name", is(testCustomerDTO.getName())));
     }
 }

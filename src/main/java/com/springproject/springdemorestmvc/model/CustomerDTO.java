@@ -12,7 +12,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @Builder
 @Data
-public class Customer {
+public class CustomerDTO {
 
     private UUID id;
     private Integer version;

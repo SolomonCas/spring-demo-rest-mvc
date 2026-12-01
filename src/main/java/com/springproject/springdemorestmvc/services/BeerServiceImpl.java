@@ -1,6 +1,6 @@
 package com.springproject.springdemorestmvc.services;
 
-import com.springproject.springdemorestmvc.model.Beer;
+import com.springproject.springdemorestmvc.model.BeerDTO;
 import com.springproject.springdemorestmvc.model.BeerStyle;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -13,12 +13,12 @@ import java.util.*;
 @Service
 public class BeerServiceImpl implements BeerService {
 
-    private Map<UUID, Beer> beerMap;
+    private Map<UUID, BeerDTO> beerMap;
 
     public BeerServiceImpl() {
         this.beerMap = new HashMap<>();
 
-        Beer beer1 = Beer.builder()
+        BeerDTO beerDTO1 = BeerDTO.builder()
                 .id(UUID.randomUUID())
                 .version(1)
                 .name("Galaxy Cat")
@@ -30,7 +30,7 @@ public class BeerServiceImpl implements BeerService {
                 .updatedDate(LocalDateTime.now())
                 .build();
 
-        Beer beer2 = Beer.builder()
+        BeerDTO beerDTO2 = BeerDTO.builder()
                 .id(UUID.randomUUID())
                 .version(1)
                 .name("Crank")
@@ -42,7 +42,7 @@ public class BeerServiceImpl implements BeerService {
                 .updatedDate(LocalDateTime.now())
                 .build();
 
-        Beer beer3 = Beer.builder()
+        BeerDTO beerDTO3 = BeerDTO.builder()
                 .id(UUID.randomUUID())
                 .version(1)
                 .name("Sunshine City")
@@ -54,42 +54,42 @@ public class BeerServiceImpl implements BeerService {
                 .updatedDate(LocalDateTime.now())
                 .build();
 
-        beerMap.put(beer1.getId(), beer1);
-        beerMap.put(beer2.getId(), beer2);
-        beerMap.put(beer3.getId(), beer3);
+        beerMap.put(beerDTO1.getId(), beerDTO1);
+        beerMap.put(beerDTO2.getId(), beerDTO2);
+        beerMap.put(beerDTO3.getId(), beerDTO3);
     }
 
     @Override
-    public List<Beer> listBeers() {
+    public List<BeerDTO> listBeers() {
         return new ArrayList<>(beerMap.values());
     }
 
     @Override
-    public Beer saveNewBeer(Beer beer) {
-        Beer savedBeer = Beer.builder()
+    public BeerDTO saveNewBeer(BeerDTO beerDTO) {
+        BeerDTO savedBeerDTO = BeerDTO.builder()
                 .id(UUID.randomUUID())
                 .createdDate(LocalDateTime.now())
                 .updatedDate(LocalDateTime.now())
-                .name(beer.getName())
-                .beerStyle(beer.getBeerStyle())
-                .quantityOnHand(beer.getQuantityOnHand())
-                .upc(beer.getUpc())
-                .version(beer.getVersion())
-                .price(beer.getPrice())
+                .name(beerDTO.getName())
+                .beerStyle(beerDTO.getBeerStyle())
+                .quantityOnHand(beerDTO.getQuantityOnHand())
+                .upc(beerDTO.getUpc())
+                .version(beerDTO.getVersion())
+                .price(beerDTO.getPrice())
                 .build();
-        beerMap.put(savedBeer.getId(), savedBeer);
-        return savedBeer;
+        beerMap.put(savedBeerDTO.getId(), savedBeerDTO);
+        return savedBeerDTO;
     }
 
     @Override
-    public void updateBeerById(UUID uuid, Beer beer) {
-        Beer existing = beerMap.get(uuid);
+    public void updateBeerById(UUID uuid, BeerDTO beerDTO) {
+        BeerDTO existing = beerMap.get(uuid);
 
-        existing.setBeerStyle(beer.getBeerStyle());
-        existing.setName(beer.getName());
-        existing.setPrice(beer.getPrice());
-        existing.setQuantityOnHand(beer.getQuantityOnHand());
-        existing.setUpc(beer.getUpc());
+        existing.setBeerStyle(beerDTO.getBeerStyle());
+        existing.setName(beerDTO.getName());
+        existing.setPrice(beerDTO.getPrice());
+        existing.setQuantityOnHand(beerDTO.getQuantityOnHand());
+        existing.setUpc(beerDTO.getUpc());
         existing.setUpdatedDate(LocalDateTime.now());
 
         beerMap.put(existing.getId(), existing);
@@ -101,27 +101,27 @@ public class BeerServiceImpl implements BeerService {
     }
 
     @Override
-    public void patchBeerById(UUID uuid, Beer beer) {
-        Beer existing = beerMap.get(uuid);
+    public void patchBeerById(UUID uuid, BeerDTO beerDTO) {
+        BeerDTO existing = beerMap.get(uuid);
         boolean isChanged = false;
-        if (beer.getBeerStyle() != null) {
-            existing.setBeerStyle(beer.getBeerStyle());
+        if (beerDTO.getBeerStyle() != null) {
+            existing.setBeerStyle(beerDTO.getBeerStyle());
             isChanged = true;
         }
-        if (beer.getName() != null && !beer.getName().isEmpty()) {
-            existing.setName(beer.getName());
+        if (beerDTO.getName() != null && !beerDTO.getName().isEmpty()) {
+            existing.setName(beerDTO.getName());
             isChanged = true;
         }
-        if (beer.getPrice() != null) {
-            existing.setPrice(beer.getPrice());
+        if (beerDTO.getPrice() != null) {
+            existing.setPrice(beerDTO.getPrice());
             isChanged = true;
         }
-        if (beer.getQuantityOnHand() != null) {
-            existing.setQuantityOnHand(beer.getQuantityOnHand());
+        if (beerDTO.getQuantityOnHand() != null) {
+            existing.setQuantityOnHand(beerDTO.getQuantityOnHand());
             isChanged = true;
         }
-        if (beer.getUpc() != null && !beer.getUpc().isEmpty()) {
-            existing.setUpc(beer.getUpc());
+        if (beerDTO.getUpc() != null && !beerDTO.getUpc().isEmpty()) {
+            existing.setUpc(beerDTO.getUpc());
             isChanged = true;
         }
 
@@ -132,7 +132,7 @@ public class BeerServiceImpl implements BeerService {
     }
 
     @Override
-    public Optional<Beer> getBeerById(UUID id) {
+    public Optional<BeerDTO> getBeerById(UUID id) {
 
         log.debug("Get Beer by Id - in service. Id: " + id.toString());
 
