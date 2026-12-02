@@ -4,6 +4,7 @@ import com.springproject.springdemorestmvc.model.BeerStyle;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -31,6 +32,8 @@ public class Beer {
 
     @NotNull
     @NotBlank
+    @Size(max = 50) // throws ConstraintViolationException.class when over 50
+    @Column(length = 50) // throws DataException.class
     private String name;
 
     @NotNull
@@ -38,6 +41,7 @@ public class Beer {
 
     @NotBlank
     @NotNull
+    @Size(max = 50)
     private String upc;
     private Integer quantityOnHand;
 
