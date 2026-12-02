@@ -23,7 +23,9 @@ public class BeerController {
     @PatchMapping(BEER_PATH_ID)
     public ResponseEntity updateBeerPatchById(@PathVariable("beerId") UUID uuid,@RequestBody BeerDTO beerDTO) {
 
-        beerService.patchBeerById(uuid, beerDTO);
+        if (beerService.patchBeerById(uuid, beerDTO).isEmpty()) {
+            throw new NotFoundException();
+        }
 
         return new ResponseEntity(HttpStatus.NO_CONTENT);
     }
@@ -31,7 +33,9 @@ public class BeerController {
     @DeleteMapping(BEER_PATH_ID)
     public ResponseEntity deleteBeerById(@PathVariable("beerId") UUID uuid) {
 
-        beerService.deleteBeerById(uuid);
+        if (!beerService.deleteBeerById(uuid)) {
+            throw new NotFoundException();
+        }
 
         return new ResponseEntity(HttpStatus.NO_CONTENT);
     }
@@ -39,7 +43,9 @@ public class BeerController {
     @PutMapping(BEER_PATH_ID)
     public ResponseEntity updateById(@PathVariable("beerId") UUID uuid,@RequestBody BeerDTO beerDTO) {
 
-        beerService.updateBeerById(uuid, beerDTO);
+        if (beerService.updateBeerById(uuid, beerDTO).isEmpty()) {
+            throw new NotFoundException();
+        }
 
         return new ResponseEntity(HttpStatus.NO_CONTENT);
     }

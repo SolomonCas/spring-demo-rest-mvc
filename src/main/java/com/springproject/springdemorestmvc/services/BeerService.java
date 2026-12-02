@@ -16,9 +16,9 @@ public interface BeerService {
 
     BeerDTO saveNewBeer(BeerDTO beerDTO);
 
-    void updateBeerById(UUID uuid, BeerDTO beerDTO);
+    Optional<BeerDTO> updateBeerById(UUID uuid, BeerDTO beerDTO);
 
-    void deleteBeerById(UUID uuid);
+    Boolean deleteBeerById(UUID uuid);
 
-    void patchBeerById(UUID uuid, BeerDTO beerDTO);
+    Optional<BeerDTO> patchBeerById(UUID uuid, BeerDTO beerDTO);
 }

@@ -48,8 +48,8 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    public CustomerDTO getCustomerById(UUID uuid) {
-        return customerMap.get(uuid);
+    public Optional<CustomerDTO> getCustomerById(UUID uuid) {
+        return Optional.of(customerMap.get(uuid));
     }
 
     @Override
@@ -66,23 +66,24 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    public void updateCustomerById(UUID id, CustomerDTO customerDTO) {
-        CustomerDTO existing = getCustomerById(id);
+    public Optional<CustomerDTO> updateCustomerById(UUID id, CustomerDTO customerDTO) {
+        CustomerDTO existing = customerMap.get(id);
 
         existing.setName(customerDTO.getName());
         existing.setLastModifiedDate(LocalDateTime.now());
 
         customerMap.put(existing.getId(), existing);
+        return Optional.of(existing);
     }
 
     @Override
-    public void deleteCustomerById(UUID id) {
-        customerMap.remove(id);
+    public Boolean deleteCustomerById(UUID id) {
+        return customerMap.remove(id) != null;
     }
 
     @Override
-    public void patchCustomerById(UUID id, CustomerDTO customerDTO) {
-        CustomerDTO existing = getCustomerById(id);
+    public Optional<CustomerDTO> patchCustomerById(UUID id, CustomerDTO customerDTO) {
+        CustomerDTO existing = customerMap.get(id);
         boolean isChanged = false;
         if (StringUtil.notNullNorEmpty(customerDTO.getName())) {
             existing.setName(customerDTO.getName());
@@ -93,5 +94,7 @@ public class CustomerServiceImpl implements CustomerService {
         if (isChanged) {
             existing.setLastModifiedDate(LocalDateTime.now());
         }
+
+        return Optional.of(existing);
     }
 }

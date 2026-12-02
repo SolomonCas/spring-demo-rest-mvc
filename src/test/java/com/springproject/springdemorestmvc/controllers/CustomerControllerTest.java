@@ -18,6 +18,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -31,7 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(CustomerController.class)
 @ExtendWith(MockitoExtension.class)
-class CustomerDTOControllerTest {
+class CustomerControllerTest {
 
     @Autowired
     MockMvc mockMvc;
@@ -62,6 +63,9 @@ class CustomerDTOControllerTest {
         Map<String, Object> customerMap = new HashMap<>();
         customerMap.put("name", "Test");
 
+        given(customerService.patchCustomerById(any(UUID.class), any(CustomerDTO.class)))
+                .willReturn(Optional.of(testCustomerDTO));
+
         mockMvc.perform(patch(CustomerController.CUSTOMER_PATH_ID , testCustomerDTO.getId())
                 .accept(MediaType.APPLICATION_JSON)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -77,6 +81,8 @@ class CustomerDTOControllerTest {
     void testDeleteCustomerById() throws Exception {
         CustomerDTO testCustomerDTO = customerServiceImpl.listCustomers().getFirst();
 
+        given(customerService.deleteCustomerById(any(UUID.class))).willReturn(true);
+
         mockMvc.perform(delete(CustomerController.CUSTOMER_PATH_ID , testCustomerDTO.getId())
                 .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNoContent());
@@ -89,6 +95,9 @@ class CustomerDTOControllerTest {
     @Test
     void testUpdateCustomerById() throws Exception {
         CustomerDTO testCustomerDTO = customerServiceImpl.listCustomers().getFirst();
+
+        given(customerService.updateCustomerById(uuidArgumentCaptor.capture(), customerArgumentCaptor.capture()))
+                .willReturn(Optional.of(testCustomerDTO));
 
         mockMvc.perform(put(CustomerController.CUSTOMER_PATH_ID , testCustomerDTO.getId())
                 .accept(MediaType.APPLICATION_JSON)
@@ -129,7 +138,7 @@ class CustomerDTOControllerTest {
     @Test
     void getCustomerByIdNotFound() throws Exception {
 
-        given(customerService.getCustomerById(any(UUID.class))).willThrow(NotFoundException.class);
+        given(customerService.getCustomerById(any(UUID.class))).willReturn(Optional.empty());
 
         mockMvc.perform(get(CustomerController.CUSTOMER_PATH_ID, UUID.randomUUID()))
                 .andExpect(status().isNotFound());
@@ -140,7 +149,7 @@ class CustomerDTOControllerTest {
         CustomerDTO testCustomerDTO = customerServiceImpl.listCustomers().getFirst();
 
         given(customerService.getCustomerById(testCustomerDTO.getId()))
-                .willReturn(testCustomerDTO);
+                .willReturn(Optional.of(testCustomerDTO));
 
         mockMvc.perform(get(CustomerController.CUSTOMER_PATH_ID , testCustomerDTO.getId())
                 .accept(MediaType.APPLICATION_JSON))

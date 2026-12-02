@@ -82,7 +82,7 @@ public class BeerServiceImpl implements BeerService {
     }
 
     @Override
-    public void updateBeerById(UUID uuid, BeerDTO beerDTO) {
+    public Optional<BeerDTO> updateBeerById(UUID uuid, BeerDTO beerDTO) {
         BeerDTO existing = beerMap.get(uuid);
 
         existing.setBeerStyle(beerDTO.getBeerStyle());
@@ -93,15 +93,16 @@ public class BeerServiceImpl implements BeerService {
         existing.setUpdatedDate(LocalDateTime.now());
 
         beerMap.put(existing.getId(), existing);
+        return Optional.of(existing);
     }
 
     @Override
-    public void deleteBeerById(UUID uuid) {
-        beerMap.remove(uuid);
+    public Boolean deleteBeerById(UUID uuid) {
+        return beerMap.remove(uuid) != null;
     }
 
     @Override
-    public void patchBeerById(UUID uuid, BeerDTO beerDTO) {
+    public Optional<BeerDTO> patchBeerById(UUID uuid, BeerDTO beerDTO) {
         BeerDTO existing = beerMap.get(uuid);
         boolean isChanged = false;
         if (beerDTO.getBeerStyle() != null) {
@@ -129,6 +130,8 @@ public class BeerServiceImpl implements BeerService {
         if (isChanged) {
             existing.setUpdatedDate(LocalDateTime.now());
         }
+
+        return Optional.of(existing);
     }
 
     @Override

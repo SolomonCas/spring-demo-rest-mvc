@@ -31,7 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(BeerController.class)
 @ExtendWith(MockitoExtension.class)
-class BeerDTOControllerTest {
+class BeerControllerTest {
 
     @Autowired
     MockMvc mockMvc;
@@ -61,6 +61,8 @@ class BeerDTOControllerTest {
         Map<String, Object> beerMap = new HashMap<>();
         beerMap.put("name", "New");
 
+        given(beerService.patchBeerById(any(UUID.class), any(BeerDTO.class))).willReturn(Optional.of(beerDTO));
+
         mockMvc.perform(patch(BeerController.BEER_PATH_ID , beerDTO.getId())
                 .accept(MediaType.APPLICATION_JSON)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -77,6 +79,8 @@ class BeerDTOControllerTest {
     void testDeleteBeer() throws Exception {
         BeerDTO beerDTO = beerServiceImpl.listBeers().getFirst();
 
+        given(beerService.deleteBeerById(uuidArgumentCaptor.capture())).willReturn(true);
+
         mockMvc.perform(delete(BeerController.BEER_PATH_ID , beerDTO.getId())
                 .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNoContent());
@@ -89,6 +93,8 @@ class BeerDTOControllerTest {
     @Test
     void testUpdateBeer() throws Exception {
         BeerDTO beerDTO = beerServiceImpl.listBeers().getFirst();
+
+        given(beerService.updateBeerById(any(UUID.class), any(BeerDTO.class))).willReturn(Optional.of(beerDTO));
 
         mockMvc.perform(put(BeerController.BEER_PATH_ID , beerDTO.getId())
                         .accept(MediaType.APPLICATION_JSON)
