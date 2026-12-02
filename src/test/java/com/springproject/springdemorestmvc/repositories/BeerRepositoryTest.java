@@ -1,9 +1,12 @@
 package com.springproject.springdemorestmvc.repositories;
 
 import com.springproject.springdemorestmvc.entities.Beer;
+import com.springproject.springdemorestmvc.model.BeerStyle;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+
+import java.math.BigDecimal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
@@ -16,7 +19,14 @@ class BeerRepositoryTest {
 
     @Test
     void testSaveBeer() {
-        Beer savedBeer = beerRepository.save(Beer.builder().name("Test").build());
+        Beer savedBeer = beerRepository.save(Beer.builder()
+                .name("Test")
+                .beerStyle(BeerStyle.ALE)
+                .price(new BigDecimal("1.00"))
+                .upc("12345")
+                .build());
+
+        beerRepository.flush();
 
         assertThat(savedBeer).isNotNull();
         assertThat(savedBeer.getId()).isNotNull();

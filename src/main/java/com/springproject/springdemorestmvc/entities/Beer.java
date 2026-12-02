@@ -2,6 +2,8 @@ package com.springproject.springdemorestmvc.entities;
 
 import com.springproject.springdemorestmvc.model.BeerStyle;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -26,10 +28,20 @@ public class Beer {
     private UUID id;
     @Version
     private Integer version; // Used for locking
+
+    @NotNull
+    @NotBlank
     private String name;
+
+    @NotNull
     private BeerStyle beerStyle;
+
+    @NotBlank
+    @NotNull
     private String upc;
     private Integer quantityOnHand;
+
+    @NotNull
     private BigDecimal price;
     private LocalDateTime createdDate;
     private LocalDateTime updatedDate;
