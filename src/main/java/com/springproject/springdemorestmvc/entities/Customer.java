@@ -27,6 +27,7 @@ public class Customer {
     @Version
     private Integer version;
     private String name;
+    private String email;
     private LocalDateTime createdDate;
     private LocalDateTime lastModifiedDate;
 }
