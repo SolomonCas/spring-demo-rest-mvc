@@ -58,8 +58,6 @@ public class CustomerServiceImpl implements CustomerService {
                 .id(UUID.randomUUID())
                 .version(customerDTO.getVersion())
                 .name(customerDTO.getName())
-                .createdDate(LocalDateTime.now())
-                .lastModifiedDate(LocalDateTime.now())
                 .build();
         customerMap.put(savedCustomerDTO.getId(), savedCustomerDTO);
         return savedCustomerDTO;
@@ -70,7 +68,6 @@ public class CustomerServiceImpl implements CustomerService {
         CustomerDTO existing = customerMap.get(id);
 
         existing.setName(customerDTO.getName());
-        existing.setLastModifiedDate(LocalDateTime.now());
 
         customerMap.put(existing.getId(), existing);
         return Optional.of(existing);
@@ -84,15 +81,8 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     public Optional<CustomerDTO> patchCustomerById(UUID id, CustomerDTO customerDTO) {
         CustomerDTO existing = customerMap.get(id);
-        boolean isChanged = false;
         if (StringUtil.notNullNorEmpty(customerDTO.getName())) {
             existing.setName(customerDTO.getName());
-            isChanged = true;
-        }
-
-
-        if (isChanged) {
-            existing.setLastModifiedDate(LocalDateTime.now());
         }
 
         return Optional.of(existing);

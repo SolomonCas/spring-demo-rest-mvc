@@ -68,8 +68,6 @@ public class BeerServiceImpl implements BeerService {
     public BeerDTO saveNewBeer(BeerDTO beerDTO) {
         BeerDTO savedBeerDTO = BeerDTO.builder()
                 .id(UUID.randomUUID())
-                .createdDate(LocalDateTime.now())
-                .updatedDate(LocalDateTime.now())
                 .name(beerDTO.getName())
                 .beerStyle(beerDTO.getBeerStyle())
                 .quantityOnHand(beerDTO.getQuantityOnHand())
@@ -90,7 +88,6 @@ public class BeerServiceImpl implements BeerService {
         existing.setPrice(beerDTO.getPrice());
         existing.setQuantityOnHand(beerDTO.getQuantityOnHand());
         existing.setUpc(beerDTO.getUpc());
-        existing.setUpdatedDate(LocalDateTime.now());
 
         beerMap.put(existing.getId(), existing);
         return Optional.of(existing);
@@ -104,31 +101,20 @@ public class BeerServiceImpl implements BeerService {
     @Override
     public Optional<BeerDTO> patchBeerById(UUID uuid, BeerDTO beerDTO) {
         BeerDTO existing = beerMap.get(uuid);
-        boolean isChanged = false;
         if (beerDTO.getBeerStyle() != null) {
             existing.setBeerStyle(beerDTO.getBeerStyle());
-            isChanged = true;
         }
         if (beerDTO.getName() != null && !beerDTO.getName().isEmpty()) {
             existing.setName(beerDTO.getName());
-            isChanged = true;
         }
         if (beerDTO.getPrice() != null) {
             existing.setPrice(beerDTO.getPrice());
-            isChanged = true;
         }
         if (beerDTO.getQuantityOnHand() != null) {
             existing.setQuantityOnHand(beerDTO.getQuantityOnHand());
-            isChanged = true;
         }
         if (beerDTO.getUpc() != null && !beerDTO.getUpc().isEmpty()) {
             existing.setUpc(beerDTO.getUpc());
-            isChanged = true;
-        }
-
-
-        if (isChanged) {
-            existing.setUpdatedDate(LocalDateTime.now());
         }
 
         return Optional.of(existing);
