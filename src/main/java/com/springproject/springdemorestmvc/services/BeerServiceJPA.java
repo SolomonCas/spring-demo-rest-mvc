@@ -1,11 +1,14 @@
 package com.springproject.springdemorestmvc.services;
 
+import com.springproject.springdemorestmvc.entities.Beer;
 import com.springproject.springdemorestmvc.mappers.BeerMapper;
 import com.springproject.springdemorestmvc.model.BeerDTO;
+import com.springproject.springdemorestmvc.model.BeerStyle;
 import com.springproject.springdemorestmvc.repositories.BeerRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.util.List;
 import java.util.Optional;
@@ -29,11 +32,44 @@ public class BeerServiceJPA implements BeerService {
     }
 
     @Override
-    public List<BeerDTO> listBeers() {
-        return beerRepository.findAll()
-                .stream()
+    public List<BeerDTO> listBeers(String beerName, BeerStyle style, Boolean showInventory) {
+
+        List<Beer> beerList;
+
+        if (StringUtils.hasText(beerName) && style == null) {
+            beerList = listBeersByName(beerName);
+        }
+        else if (!StringUtils.hasText(beerName) && style != null) {
+            beerList = listBeersByStyle(style);
+        }
+        else if (StringUtils.hasText(beerName) && style != null) {
+            beerList = listBeersByNameAndStyle(beerName, style);
+        }
+        else {
+            beerList = beerRepository.findAll();
+        }
+
+        if (showInventory != null && !showInventory) {
+            beerList.forEach(beer -> {
+                beer.setQuantityOnHand(null);
+            });
+        }
+
+        return beerList.stream()
                 .map(beerMapper::beerToBeerDto)
                 .collect(Collectors.toList());
+    }
+
+    private List<Beer> listBeersByNameAndStyle(String name, BeerStyle style) {
+        return beerRepository.findAllByNameIsLikeIgnoreCaseAndBeerStyle("%"+name+"%", style);
+    }
+
+    private List<Beer> listBeersByName(String name) {
+        return beerRepository.findAllByNameIsLikeIgnoreCase("%"+name+"%");
+    }
+
+    private List<Beer> listBeersByStyle(BeerStyle style) {
+        return beerRepository.findAllByBeerStyle(style);
     }
 
     @Override
