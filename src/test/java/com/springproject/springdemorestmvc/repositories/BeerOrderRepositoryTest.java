@@ -2,6 +2,7 @@ package com.springproject.springdemorestmvc.repositories;
 
 import com.springproject.springdemorestmvc.entities.Beer;
 import com.springproject.springdemorestmvc.entities.BeerOrder;
+import com.springproject.springdemorestmvc.entities.BeerOrderShipment;
 import com.springproject.springdemorestmvc.entities.Customer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,6 +40,9 @@ class BeerOrderRepositoryTest {
         BeerOrder beerOrder = BeerOrder.builder()
                 .customerRef("Test order")
                 .customer(testCustomer)
+                .beerOrderShipment(BeerOrderShipment.builder()
+                        .trackingNumber("12345r")
+                        .build())
                 .build();
 
         BeerOrder savedBeerOrder = beerOrderRepository.save(beerOrder);
