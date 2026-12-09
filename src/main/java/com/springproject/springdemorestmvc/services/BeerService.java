@@ -2,8 +2,8 @@ package com.springproject.springdemorestmvc.services;
 
 import com.springproject.springdemorestmvc.model.BeerDTO;
 import com.springproject.springdemorestmvc.model.BeerStyle;
+import org.springframework.data.domain.Page;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -13,7 +13,7 @@ public interface BeerService {
 
 //    Beer getBeerById(UUID id);
     Optional<BeerDTO> getBeerById(UUID id);
-    List<BeerDTO> listBeers(String beerName, BeerStyle style, Boolean showInventory);
+    Page<BeerDTO> listBeers(String beerName, BeerStyle style, Boolean showInventory, Integer pageNumber, Integer pageSize);
 
     BeerDTO saveNewBeer(BeerDTO beerDTO);
 

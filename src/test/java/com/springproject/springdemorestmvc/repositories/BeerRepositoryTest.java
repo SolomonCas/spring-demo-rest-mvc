@@ -25,7 +25,7 @@ class BeerRepositoryTest {
 
     @Test
     void testGetBeerByName() {
-        List<Beer> beers = beerRepository.findAllByNameIsLikeIgnoreCase("%IPA%");
+        List<Beer> beers = beerRepository.findAllByNameIsLikeIgnoreCase("%IPA%", null).getContent();
 
         assertThat(beers.size()).isEqualTo(336);
     }

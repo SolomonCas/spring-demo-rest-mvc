@@ -7,6 +7,10 @@ import com.springproject.springdemorestmvc.model.BeerStyle;
 import com.springproject.springdemorestmvc.repositories.BeerRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Primary;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -23,6 +27,9 @@ public class BeerServiceJPA implements BeerService {
     private final BeerRepository beerRepository;
     private final BeerMapper beerMapper;
 
+    public final static int DEFAULT_PAGE = 0;
+    public final static int DEFAUlT_PAGE_SIZE = 25;
+    public final static int MAX_PAGE_SIZE = 1000;
 
 
     @Override
@@ -32,44 +39,66 @@ public class BeerServiceJPA implements BeerService {
     }
 
     @Override
-    public List<BeerDTO> listBeers(String beerName, BeerStyle style, Boolean showInventory) {
+    public Page<BeerDTO> listBeers(String beerName, BeerStyle style, Boolean showInventory,
+                                   Integer pageNumber, Integer pageSize) {
 
-        List<Beer> beerList;
+        PageRequest pageRequest = buildPageRequest(pageNumber, pageSize);
+
+        Page<Beer> beerPage;
 
         if (StringUtils.hasText(beerName) && style == null) {
-            beerList = listBeersByName(beerName);
+            beerPage = listBeersByName(beerName, pageRequest);
         }
         else if (!StringUtils.hasText(beerName) && style != null) {
-            beerList = listBeersByStyle(style);
+            beerPage = listBeersByStyle(style, pageRequest);
         }
         else if (StringUtils.hasText(beerName) && style != null) {
-            beerList = listBeersByNameAndStyle(beerName, style);
+            beerPage = listBeersByNameAndStyle(beerName, style, pageRequest);
         }
         else {
-            beerList = beerRepository.findAll();
+            beerPage = beerRepository.findAll(pageRequest);
         }
 
         if (showInventory != null && !showInventory) {
-            beerList.forEach(beer -> {
+            beerPage.forEach(beer -> {
                 beer.setQuantityOnHand(null);
             });
         }
 
-        return beerList.stream()
-                .map(beerMapper::beerToBeerDto)
-                .collect(Collectors.toList());
+        return beerPage.map(beerMapper::beerToBeerDto);
     }
 
-    private List<Beer> listBeersByNameAndStyle(String name, BeerStyle style) {
-        return beerRepository.findAllByNameIsLikeIgnoreCaseAndBeerStyle("%"+name+"%", style);
+    public PageRequest buildPageRequest(Integer pageNumber, Integer pageSize) {
+        int queryPageNumber = DEFAULT_PAGE;
+        int queryPageSize = DEFAUlT_PAGE_SIZE;
+
+        if (pageNumber != null && pageNumber > 0) {
+            queryPageNumber = pageNumber - 1;
+        }
+        if (pageSize != null) {
+            if (pageSize > MAX_PAGE_SIZE) {
+                queryPageSize = MAX_PAGE_SIZE;
+            }
+            else {
+                queryPageSize = pageSize;
+            }
+        }
+
+        Sort sort = Sort.by(Sort.Order.asc("name"));
+
+        return PageRequest.of(queryPageNumber, queryPageSize, sort);
     }
 
-    private List<Beer> listBeersByName(String name) {
-        return beerRepository.findAllByNameIsLikeIgnoreCase("%"+name+"%");
+    private Page<Beer> listBeersByNameAndStyle(String name, BeerStyle style, Pageable pageable) {
+        return beerRepository.findAllByNameIsLikeIgnoreCaseAndBeerStyle("%"+name+"%", style, pageable);
     }
 
-    private List<Beer> listBeersByStyle(BeerStyle style) {
-        return beerRepository.findAllByBeerStyle(style);
+    private Page<Beer> listBeersByName(String name, Pageable pageable) {
+        return beerRepository.findAllByNameIsLikeIgnoreCase("%"+name+"%", pageable);
+    }
+
+    private Page<Beer> listBeersByStyle(BeerStyle style, Pageable pageable) {
+        return beerRepository.findAllByBeerStyle(style, pageable);
     }
 
     @Override
